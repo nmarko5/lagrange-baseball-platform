@@ -418,6 +418,12 @@ score_pitch_decision <- function(
 # Chase      0
 # Waste      0
 #
+# 2-STRIKE FOUL (Heart or Shadow)
+#
+# +2 (same as hard contact). Fouling off a
+# competitive pitch with two strikes is a win,
+# so it grades as the best possible outcome.
+#
 #
 # WHIFF
 #
@@ -435,7 +441,8 @@ score_pitch_decision <- function(
 get_execution_modifier <- function(
     zone_group,
     pitch_result,
-    contact_quality = ""
+    contact_quality = "",
+    count_state = NA_character_
 ) {
   
   if (
@@ -476,6 +483,14 @@ get_execution_modifier <- function(
   # ------------------------------------------------
   
   if (pitch_result == "Foul") {
+    
+    # 2-strike foul on a Heart or Shadow pitch = +2
+    if (
+      identical(as.character(count_state), "2K") &&
+      zone_group %in% c("Heart", "Shadow")
+    ) {
+      return(2)
+    }
     
     if (zone_group == "Heart") {
       return(-1)
@@ -540,7 +555,8 @@ score_pitch_final <- function(
   execution_modifier <- get_execution_modifier(
     zone_group = zone_group,
     pitch_result = pitch_result,
-    contact_quality = contact_quality
+    contact_quality = contact_quality,
+    count_state = score_count_state(strikes_before)
   )
   
   if (is.na(base_score)) {
@@ -585,7 +601,8 @@ score_pitch_decision_details <- function(
   execution_modifier <- get_execution_modifier(
     zone_group = zone_group,
     pitch_result = pitch_result,
-    contact_quality = contact_quality
+    contact_quality = contact_quality,
+    count_state = score_count_state(strikes_before)
   )
   
   final_score <- score_pitch_final(
